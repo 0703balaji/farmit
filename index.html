@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KrishiAI - Smart Farming Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="premium-style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- App Header (Weather Widget) -->
+        <header class="app-header">
+            <div class="weather-container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <div class="weather-main">
+                    <div id="cloud-status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ccc; position: absolute; top: 10px; left: 10px; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.1);" title="Offline / Not Logged In"></div>
+                    <i class="fas fa-cloud-sun" id="weather-icon-display"></i>
+                    <div class="weather-text">
+                        <h2 id="temp-display">--°C</h2>
+                        <p id="weather-desc" data-i18n="weather.loading">Loading...</p>
+                    </div>
+                </div>
+                
+                <div class="language-dropdown" style="margin: 0 10px;">
+                    <select id="language-select" style="background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0,0,0,0.1); padding: 4px 10px; border-radius: 50px; font-size: 0.8rem; color: var(--primary); font-weight: 600; outline: none; cursor: pointer; font-family: 'Inter', sans-serif;">
+                        <option value="en">English</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                    </select>
+                </div>
+
+                <div class="location-container">
+                    <div class="location-badge">
+                        <i class="fas fa-location-arrow"></i>
+                        <span id="location-text" data-i18n="weather.locating">Locating...</span>
+                    </div>
+                    <p id="date-display">--</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash News Bar (New Theme) -->
+        <div id="flash-news-bar"
+            style="background: linear-gradient(90deg, #e65100, #ff9800); color: white; padding: 12px 1.5rem; font-size: 0.9rem; font-weight: 500; display: none; align-items: center; gap: 12px; box-shadow: 0 4px 10px rgba(230, 81, 0, 0.2); position: relative; z-index: 90;">
+            <div
+                style="background: rgba(255,255,255,0.25); padding: 4px 8px; border-radius: 4px; display: flex; align-items: center; gap: 6px;">
+                <i class="fas fa-bolt" style="color: #fffde7; font-size: 0.8rem;"></i>
+                <span
+                    style="font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.5px;" data-i18n="flash.updates">Updates</span>
+            </div>
+            <marquee behavior="scroll" direction="left" id="flash-news-text" style="flex:1; letter-spacing: 0.3px;">
+                Welcome
+                to AgroLearn!</marquee>
+        </div>
+
+        <!-- Main Content Area (Home View) -->
+        <main class="app-content active-view" id="home-view">
+
+            <section class="section-padding">
+                <!-- Premium Hero Section -->
+                <div class="premium-hero">
+                    <p class="subtext" style="opacity: 1; font-weight: 500; margin-bottom: 5px;" data-i18n="home.greeting">Good Morning User 🌱</p>
+                    <h2 data-i18n="home.heroTitle">AI farming insights for Thanjavur farmers today</h2>
+                    <p class="subtext" data-i18n="home.heroSubtext">Get personalized advice, scan crops, and stay ahead of the weather.</p>
+                    
+                    <div class="insight-chips">
+                        <div class="insight-chip">
+                            <i class="fas fa-seedling"></i> <span data-i18n="home.chipPaddy">Recommended: Paddy</span>
+                        </div>
+                        <div class="insight-chip">
+                            <i class="fas fa-cloud-rain"></i> <span data-i18n="home.chipRain">Rain in 3 Days</span>
+                        </div>
+                        <div class="insight-chip" style="background: rgba(255,193,7,0.3); border-color: rgba(255,193,7,0.5);">
+                            <i class="fas fa-bug"></i> <span data-i18n="home.chipPest">Pest Alert Nearby</span>
+                        </div>
+                    </div>
+
+                    <button class="premium-btn-primary" onclick="toggleChatbot()">
+                        <i class="fas fa-robot"></i> <span data-i18n="home.askAI">Ask KrishiAI</span>
+                    </button>
+                    <i class="fas fa-leaf hero-icon" style="position: absolute; right: 10px; bottom: -20px; font-size: 8rem; color: rgba(255,255,255,0.1); transform: rotate(-15deg);"></i>
+                </div>
+
+                <!-- Dashboard Widgets -->
+                <div class="dashboard-grid">
+                    <div class="widget-card weather-widget">
+                        <div class="widget-card-header">
+                            <i class="fas fa-cloud-sun widget-icon text-primary"></i>
+                            <span class="widget-label" data-i18n="home.weather">Weather</span>
+                        </div>
+                        <div class="widget-value">32°C</div>
+                        <div class="widget-sub" style="color: #6b7280;" data-i18n="home.weatherSub">Humidity 65% • Wind 12km/h</div>
+                    </div>
+
+                    <div class="widget-card pest-widget">
+                        <div class="widget-card-header">
+                            <i class="fas fa-bug widget-icon text-danger" style="color: #d32f2f;"></i>
+                            <span class="widget-label" data-i18n="home.alerts">Alerts</span>
+                        </div>
+                        <div class="widget-value" data-i18n="home.alertValue">2 Pests</div>
+                        <div class="widget-sub" style="color: #d32f2f;" data-i18n="home.alertSub">Fall Armyworm detected nearby</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search Bar -->
+            <section class="section-padding" style="padding-top: 0; padding-bottom: 0;">
+
+            <!-- Category Filter -->
+            <section class="section-padding" style="padding-bottom:0;">
+                <div class="topics-grid">
+                    <div class="topic-chip active" data-i18n="filter.all" onclick="filterCrops('all')">All</div>
+                    <div class="topic-chip" data-i18n="filter.vegetables" onclick="filterCrops('vegetable')">Vegetables</div>
+                    <div class="topic-chip" data-i18n="filter.fruits" onclick="filterCrops('fruit')">Fruits</div>
+                    <div class="topic-chip" data-i18n="filter.grains" onclick="filterCrops('grain')">Grains</div>
+                    <div class="topic-chip" data-i18n="filter.pulses" onclick="filterCrops('pulse')">Pulses</div>
+                    <div class="topic-chip" data-i18n="filter.commercial" onclick="filterCrops('commercial')">Commercial</div>
+                </div>
+            </section>
+
+            <!-- Crop Grid -->
+            <section class="section-padding">
+                <h3 style="margin-bottom: 1rem;" data-i18n="home.popularCrops">Popular Crops</h3>
+                <div class="crop-grid" id="crop-list">
+                    <!-- Crops will be injected here by JS -->
+                </div>
+            </section>
+
+            <!-- Spacer for Bottom Nav -->
+            <div style="height: 80px;"></div>
+        </main>
+
+        <!-- Explore View -->
+        <main class="app-content" id="explore-view" style="display: none;">
+
+            <!-- Explore Header -->
+            <section class="section-padding" style="padding-bottom: 0;">
+                <div class="explore-hero">
+                    <div class="explore-hero-content">
+                        <h2 style="font-size: 1.4rem; margin-bottom: 4px;" data-i18n="explore.title">Explore AgroLearn</h2>
+                        <p style="font-size: 0.85rem; opacity: 0.9;" data-i18n="explore.subtitle">Discover tools, techniques & community for modern
+                            farming</p>
+                    </div>
+                    <i class="fas fa-compass" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </section>
+
+            <!-- ========== SECTION 1: Community & Marketing ========== -->
+            <section class="section-padding explore-section">
+                <div class="explore-section-header">
+                    <div class="explore-section-icon" style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9);">
+                        <i class="fas fa-users" style="color: #2e7d32;"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="explore.community">Community & Marketing</h3>
+                        <p data-i18n="explore.communitySub">Connect, share & grow together</p>
+                    </div>
+                </div>
+                <div class="explore-card-grid">
+                    <!-- 1. Farmer Community -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('farmer-community')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e8f5e9, #a5d6a7);">
+                            <i class="fas fa-comments" style="color: #1b5e20;"></i>
+                        </div>
+                        <h4 data-i18n="explore.farmerCommunity">Farmer Community</h4>
+                        <p data-i18n="explore.farmerCommunityDesc">Inter-communication forum for farmer community discussions & networking</p>
+                        <span class="feature-badge" style="background: #e8f5e9; color: #2e7d32;" data-i18n="explore.badgeCommunity">Community</span>
+                    </div>
+                    <!-- 2. Direct Marketing -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('direct-marketing')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #fff3e0, #ffcc80);">
+                            <i class="fas fa-handshake" style="color: #e65100;"></i>
+                        </div>
+                        <h4 data-i18n="explore.directMarketing">Direct Marketing</h4>
+                        <p data-i18n="explore.directMarketingDesc">Farmer-to-customer direct selling platform without middlemen</p>
+                        <span class="feature-badge" style="background: #fff3e0; color: #e65100;" data-i18n="explore.badgeMarketing">Marketing</span>
+                    </div>
+                    <!-- 13. Share Experience -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('share-experience')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #fce4ec, #f8bbd0);">
+                            <i class="fas fa-share-alt" style="color: #c62828;"></i>
+                        </div>
+                        <h4 data-i18n="explore.shareExperience">Share Experience</h4>
+                        <p data-i18n="explore.shareExperienceDesc">Farmers can share their field experience & success stories with others</p>
+                        <span class="feature-badge" style="background: #fce4ec; color: #c62828;" data-i18n="explore.badgeSocial">Social</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SECTION 2: Crop Management ========== -->
+            <section class="section-padding explore-section">
+                <div class="explore-section-header">
+                    <div class="explore-section-icon" style="background: linear-gradient(135deg, #fff3e0, #ffe0b2);">
+                        <i class="fas fa-seedling" style="color: #ef6c00;"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="explore.cropMgmt">Crop Management</h3>
+                        <p data-i18n="explore.cropMgmtSub">Seeding to harvesting excellence</p>
+                    </div>
+                </div>
+                <div class="explore-card-grid">
+                    <!-- 3. Seed to Post-Harvest -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('seed-to-harvest')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e8f5e9, #a5d6a7);">
+                            <i class="fas fa-seedling" style="color: #2e7d32;"></i>
+                        </div>
+                        <h4 data-i18n="explore.seedToHarvest">Seed to Post-Harvest</h4>
+                        <p data-i18n="explore.seedToHarvestDesc">Complete techniques from seeding to post-harvesting for different crops</p>
+                        <span class="feature-badge" style="background: #e8f5e9; color: #2e7d32;" data-i18n="explore.badgeEssential">Essential</span>
+                    </div>
+                    <!-- 5. Field Mapping -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('field-mapping')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e3f2fd, #90caf9);">
+                            <i class="fas fa-map-marked-alt" style="color: #1565c0;"></i>
+                        </div>
+                        <h4 data-i18n="explore.fieldMapping">Field Mapping</h4>
+                        <p data-i18n="explore.fieldMappingDesc">Crop specification mapping for optimized planting & field planning</p>
+                        <span class="feature-badge" style="background: #e3f2fd; color: #1565c0;" data-i18n="explore.badgePlanning">Planning</span>
+                    </div>
+                    <!-- 18. Field Preparation -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('field-preparation')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #efebe9, #d7ccc8);">
+                            <i class="fas fa-mountain" style="color: #5d4037;"></i>
+                        </div>
+                        <h4 data-i18n="explore.fieldPrep">Field Preparation</h4>
+                        <p data-i18n="explore.fieldPrepDesc">Crop-specific field preparation techniques & soil readiness guide</p>
+                        <span class="feature-badge" style="background: #efebe9; color: #5d4037;" data-i18n="explore.badgePreparation">Preparation</span>
+                    </div>
+                    <!-- 19. Crop Rotation & Systems -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('crop-rotation-systems')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #f1f8e9, #c5e1a5);">
+                            <i class="fas fa-sync-alt" style="color: #558b2f;"></i>
+                        </div>
+                        <h4 data-i18n="explore.cropRotation">Crop Rotation Systems</h4>
+                        <p data-i18n="explore.cropRotationDesc">Crop rotation, intercropping & multi-cropping farming systems</p>
+                        <span class="feature-badge" style="background: #f1f8e9; color: #558b2f;" data-i18n="explore.badgeSystems">Systems</span>
+                    </div>
+                    <!-- 4. High Profit Interlink -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('high-profit-interlink')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #fffde7, #fff59d);">
+                            <i class="fas fa-chart-line" style="color: #f57f17;"></i>
+                        </div>
+                        <h4 data-i18n="explore.highProfit">High Profit Farming</h4>
+                        <p data-i18n="explore.highProfitDesc">Maximize profits through interlinked farming systems & strategies</p>
+                        <span class="feature-badge" style="background: #fffde7; color: #f57f17;" data-i18n="explore.badgeProfit">Profit</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SECTION 3: Technology & AI ========== -->
+            <section class="section-padding explore-section">
+                <div class="explore-section-header">
+                    <div class="explore-section-icon" style="background: linear-gradient(135deg, #e3f2fd, #bbdefb);">
+                        <i class="fas fa-microchip" style="color: #1565c0;"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="explore.techAI">Technology & AI</h3>
+                        <p data-i18n="explore.techAISub">Smart farming for the future</p>
+                    </div>
+                </div>
+
+                <!-- Horizontal scroll tech cards -->
+                <div class="horizontal-scroll" style="margin-bottom: 1rem;">
+                    <div class="tech-card" onclick="openPracticeDetail('agri-drones')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #e3f2fd, #bbdefb);"><i
+                                class="fas fa-helicopter" style="color: #1565c0;"></i></div>
+                        <h4 data-i18n="explore.agriDrones">Agri Drones</h4>
+                        <p data-i18n="explore.agriDronesSub">Aerial Monitoring</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('iot-sensors')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9);"><i
+                                class="fas fa-wifi" style="color: #2e7d32;"></i></div>
+                        <h4 data-i18n="explore.iotSensors">IoT Sensors</h4>
+                        <p data-i18n="explore.iotSensorsSub">Smart Monitoring</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('gps-tractors')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #fff3e0, #ffe0b2);"><i
+                                class="fas fa-tractor" style="color: #ef6c00;"></i></div>
+                        <h4 data-i18n="explore.gpsTractors">GPS Tractors</h4>
+                        <p data-i18n="explore.gpsTractorsSub">Precision Farming</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('solar-pumps')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #fffde7, #fff9c4);"><i
+                                class="fas fa-solar-panel" style="color: #f9a825;"></i></div>
+                        <h4 data-i18n="explore.solarPumps">Solar Pumps</h4>
+                        <p data-i18n="explore.solarPumpsSub">Green Energy</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('auto-irrigation')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #e0f7fa, #b2ebf2);"><i
+                                class="fas fa-faucet" style="color: #00838f;"></i></div>
+                        <h4 data-i18n="explore.autoIrrigation">Auto Irrigation</h4>
+                        <p data-i18n="explore.autoIrrigationSub">Water Management</p>
+                    </div>
+                </div>
+
+                <div class="explore-card-grid">
+                    <!-- 6. Agriculture Course -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('agri-tech-course')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #ede7f6, #b39ddb);">
+                            <i class="fas fa-graduation-cap" style="color: #4527a0;"></i>
+                        </div>
+                        <h4 data-i18n="explore.agriTechCourses">Agri-Tech Courses</h4>
+                        <p data-i18n="explore.agriTechCoursesDesc">Learn agriculture with modern technology — courses & certifications</p>
+                        <span class="feature-badge" style="background: #ede7f6; color: #4527a0;" data-i18n="explore.badgeEducation">Education</span>
+                    </div>
+                    <!-- 8. Modern Integrated Farming -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('integrated-farming')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e0f2f1, #80cbc4);">
+                            <i class="fas fa-project-diagram" style="color: #00695c;"></i>
+                        </div>
+                        <h4 data-i18n="explore.integratedFarming">Integrated Farming</h4>
+                        <p data-i18n="explore.integratedFarmingDesc">Modern & integrated farming system techniques for higher productivity</p>
+                        <span class="feature-badge" style="background: #e0f2f1; color: #00695c;" data-i18n="explore.badgeModern">Modern</span>
+                    </div>
+                    <!-- 17. Modern Farming Methods -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('modern-farming')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e3f2fd, #90caf9);">
+                            <i class="fas fa-robot" style="color: #1565c0;"></i>
+                        </div>
+                        <h4 data-i18n="explore.modernFarming">Modern Farming</h4>
+                        <p data-i18n="explore.modernFarmingDesc">Latest farming methods & available technology for smart agriculture</p>
+                        <span class="feature-badge" style="background: #e3f2fd; color: #1565c0;" data-i18n="explore.badgeInnovation">Innovation</span>
+                    </div>
+                    <!-- 14. AI Chatbot -->
+                    <div class="explore-feature-card" onclick="toggleChatbot()">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #f3e5f5, #ce93d8);">
+                            <i class="fas fa-brain" style="color: #7b1fa2;"></i>
+                        </div>
+                        <h4 data-i18n="explore.aiDoubt">AI Doubt Clearing</h4>
+                        <p data-i18n="explore.aiDoubtDesc">Ask AgroBot AI for instant answers to all your farming doubts & queries</p>
+                        <span class="feature-badge" style="background: #f3e5f5; color: #7b1fa2;" data-i18n="explore.badgeAIPowered">AI Powered</span>
+                    </div>
+                </div>
+
+                <!-- Tech list items -->
+                <div class="lesson-list" style="margin-top: 0.5rem;">
+                    <div class="lesson-item" onclick="openPracticeDetail('greenhouse-tech')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #e8f5e9;"><i class="fas fa-warehouse"
+                                style="color: #2e7d32;"></i></div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.polyhouse">Polyhouse & Greenhouse</h4>
+                            <p data-i18n="explore.polyhouseSub">Climate Control • Protected Cultivation</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                    <div class="lesson-item" onclick="openPracticeDetail('soil-testing')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #fff3e0;"><i class="fas fa-vial"
+                                style="color: #ef6c00;"></i></div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.soilTesting">Soil Testing Kits</h4>
+                            <p data-i18n="explore.soilTestingSub">Real-time Analysis • Nutrient Mapping</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                    <div class="lesson-item" onclick="openPracticeDetail('harvester-tech')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #e3f2fd;"><i class="fas fa-cogs"
+                                style="color: #1565c0;"></i></div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.combineHarvesters">Combine Harvesters</h4>
+                            <p data-i18n="explore.combineHarvestersSub">Mechanization • Harvest Efficiency</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                    <div class="lesson-item" onclick="openPracticeDetail('cold-storage')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #e0f7fa;"><i class="fas fa-snowflake"
+                                style="color: #00838f;"></i></div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.coldStorage">Cold Storage & Pack Houses</h4>
+                            <p data-i18n="explore.coldStorageSub">Post-Harvest • Storage Technology</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                    <div class="lesson-item" onclick="openPracticeDetail('ai-farming')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #f3e5f5;"><i class="fas fa-brain"
+                                style="color: #7b1fa2;"></i></div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.aiML">AI & Machine Learning</h4>
+                            <p data-i18n="explore.aiMLSub">Smart Analytics • Crop Prediction</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SECTION 4: Pest & Disease ========== -->
+            <section class="section-padding explore-section">
+                <div class="explore-section-header">
+                    <div class="explore-section-icon" style="background: linear-gradient(135deg, #fce4ec, #f8bbd0);">
+                        <i class="fas fa-shield-virus" style="color: #c62828;"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="explore.pestDisease">Pest & Disease Management</h3>
+                        <p data-i18n="explore.pestDiseaseSub">Identify, prevent & cure crop diseases</p>
+                    </div>
+                </div>
+                <div class="explore-card-grid">
+                    <!-- 7. Pest & Disease Management -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('pest-disease-mgmt')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #ffebee, #ef9a9a);">
+                            <i class="fas fa-bug" style="color: #b71c1c;"></i>
+                        </div>
+                        <h4 data-i18n="explore.pestMgmt">Pest Management</h4>
+                        <p data-i18n="explore.pestMgmtDesc">Comprehensive pest & disease management strategies for all crops</p>
+                        <span class="feature-badge" style="background: #ffebee; color: #b71c1c;" data-i18n="explore.badgeProtection">Protection</span>
+                    </div>
+                    <!-- 9. Pest Scanning -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('pest-scan')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #fce4ec, #f48fb1);">
+                            <i class="fas fa-camera" style="color: #880e4f;"></i>
+                        </div>
+                        <h4 data-i18n="explore.pestScanner">Pest & Disease Scanner</h4>
+                        <p data-i18n="explore.pestScannerDesc">AI-powered scanning system to identify pests & diseases from photos</p>
+                        <span class="feature-badge" style="background: #fce4ec; color: #880e4f;" data-i18n="explore.badgeAIScan">AI Scan</span>
+                    </div>
+                    <!-- Bio-Control (existing) -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('biocontrol')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #f3e5f5, #ce93d8);">
+                            <i class="fas fa-shield-alt" style="color: #7b1fa2;"></i>
+                        </div>
+                        <h4 data-i18n="explore.bioControl">Bio-Control</h4>
+                        <p data-i18n="explore.bioControlDesc">Natural biological pest control methods for eco-friendly farming</p>
+                        <span class="feature-badge" style="background: #f3e5f5; color: #7b1fa2;" data-i18n="explore.badgeOrganic">Organic</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SECTION 5: Soil & Water ========== -->
+            <section class="section-padding explore-section">
+                <div class="explore-section-header">
+                    <div class="explore-section-icon" style="background: linear-gradient(135deg, #e0f7fa, #b2ebf2);">
+                        <i class="fas fa-water" style="color: #00838f;"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="explore.soilWater">Soil & Water Management</h3>
+                        <p data-i18n="explore.soilWaterSub">Optimize soil health & water usage</p>
+                    </div>
+                </div>
+                <div class="explore-card-grid">
+                    <!-- 10. Soil Identification -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('soil-identification')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #efebe9, #bcaaa4);">
+                            <i class="fas fa-globe-americas" style="color: #4e342e;"></i>
+                        </div>
+                        <h4 data-i18n="explore.soilId">Soil Identification</h4>
+                        <p data-i18n="explore.soilIdDesc">Test & identify your soil type with weather indication analysis</p>
+                        <span class="feature-badge" style="background: #efebe9; color: #4e342e;" data-i18n="explore.badgeAnalysis">Analysis</span>
+                    </div>
+                    <!-- 20. Water Management -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('water-management')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e0f7fa, #80deea);">
+                            <i class="fas fa-tint" style="color: #006064;"></i>
+                        </div>
+                        <h4 data-i18n="explore.waterIrrigation">Water & Irrigation</h4>
+                        <p data-i18n="explore.waterIrrigationDesc">Irrigation methods based on crops & water availability management</p>
+                        <span class="feature-badge" style="background: #e0f7fa; color: #006064;" data-i18n="explore.badgeWater">Water</span>
+                    </div>
+                    <!-- 21. Waste Management -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('waste-management')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #f1f8e9, #aed581);">
+                            <i class="fas fa-recycle" style="color: #33691e;"></i>
+                        </div>
+                        <h4 data-i18n="explore.wasteMgmt">Waste Management</h4>
+                        <p data-i18n="explore.wasteMgmtDesc">Farm waste management & eco-friendly disposal methods</p>
+                        <span class="feature-badge" style="background: #f1f8e9; color: #33691e;" data-i18n="explore.badgeEco">Eco</span>
+                    </div>
+                    <!-- 22. Waste to Energy -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('waste-to-energy')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #fffde7, #fff176);">
+                            <i class="fas fa-bolt" style="color: #f57f17;"></i>
+                        </div>
+                        <h4 data-i18n="explore.wasteToEnergy">Waste to Energy</h4>
+                        <p data-i18n="explore.wasteToEnergyDesc">Convert farm waste into energy & valuable by-products</p>
+                        <span class="feature-badge" style="background: #fffde7; color: #f57f17;" data-i18n="explore.badgeEnergy">Energy</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SECTION 6: Traditional & Allied Farming ========== -->
+            <section class="section-padding explore-section">
+                <div class="explore-section-header">
+                    <div class="explore-section-icon" style="background: linear-gradient(135deg, #fff8e1, #ffe082);">
+                        <i class="fas fa-pagelines" style="color: #ff8f00;"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="explore.traditionalAllied">Traditional & Allied Farming</h3>
+                        <p data-i18n="explore.traditionalAlliedSub">Diversified farming for maximum income</p>
+                    </div>
+                </div>
+                <div class="explore-card-grid">
+                    <!-- 11. Traditional Farming -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('traditional-farming')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #fff8e1, #ffcc02);">
+                            <i class="fas fa-hands" style="color: #e65100;"></i>
+                        </div>
+                        <h4 data-i18n="explore.traditionalFarming">Traditional Farming</h4>
+                        <p data-i18n="explore.traditionalFarmingDesc">Indigenous & traditional farming systems — wisdom of ancient methods</p>
+                        <span class="feature-badge" style="background: #fff8e1; color: #e65100;" data-i18n="explore.badgeHeritage">Heritage</span>
+                    </div>
+                    <!-- 15. Agri-based Cultivation (Allied) -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('allied-farming')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e8f5e9, #81c784);">
+                            <i class="fas fa-horse" style="color: #2e7d32;"></i>
+                        </div>
+                        <h4 data-i18n="explore.alliedFarming">Allied Farming</h4>
+                        <p data-i18n="explore.alliedFarmingDesc">Mushroom, sericulture, dairy, goat, poultry, duck, rabbit, fish & pig farming</p>
+                        <span class="feature-badge" style="background: #e8f5e9; color: #2e7d32;" data-i18n="explore.badgeDiversified">Diversified</span>
+                    </div>
+                    <!-- Agroforestry (existing) -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('agroforestry')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e3f2fd, #90caf9);">
+                            <i class="fas fa-tree" style="color: #1565c0;"></i>
+                        </div>
+                        <h4 data-i18n="explore.agroforestry">Agroforestry</h4>
+                        <p data-i18n="explore.agroforestryDesc">Trees + crops together — sustainable ecosystem approach</p>
+                        <span class="feature-badge" style="background: #e3f2fd; color: #1565c0;" data-i18n="explore.badgeEcosystem">Ecosystem</span>
+                    </div>
+                </div>
+
+                <!-- Allied Farming Horizontal Scroll -->
+                <h4 style="margin: 1rem 0 0.5rem; font-size: 0.9rem; color: #6b7280;">
+                    <i class="fas fa-th" style="margin-right: 6px;"></i><span data-i18n="explore.alliedCategories">Allied Farming Categories</span>
+                </h4>
+                <div class="horizontal-scroll">
+                    <div class="tech-card" onclick="openPracticeDetail('mushroom-farming')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #efebe9, #d7ccc8);"><i
+                                class="fas fa-cloud-meatball" style="color: #5d4037;"></i></div>
+                        <h4 data-i18n="explore.mushroom">Mushroom</h4>
+                        <p data-i18n="explore.mushroomSub">Cultivation</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('dairy-farming')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #e3f2fd, #bbdefb);"><i
+                                class="fas fa-cow" style="color: #1565c0;"></i></div>
+                        <h4 data-i18n="explore.dairy">Dairy</h4>
+                        <p data-i18n="explore.dairySub">Milk Production</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('poultry-farming')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #fff3e0, #ffe0b2);"><i
+                                class="fas fa-egg" style="color: #ef6c00;"></i></div>
+                        <h4 data-i18n="explore.poultry">Poultry</h4>
+                        <p data-i18n="explore.poultrySub">Chicken & Eggs</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('fish-farming')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #e0f7fa, #b2ebf2);"><i
+                                class="fas fa-fish" style="color: #00838f;"></i></div>
+                        <h4 data-i18n="explore.fishFarming">Fish Farming</h4>
+                        <p data-i18n="explore.fishFarmingSub">Aquaculture</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('goat-farming')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #f1f8e9, #c5e1a5);"><i
+                                class="fas fa-paw" style="color: #558b2f;"></i></div>
+                        <h4 data-i18n="explore.goatFarming">Goat Farming</h4>
+                        <p data-i18n="explore.goatFarmingSub">Livestock</p>
+                    </div>
+                    <div class="tech-card" onclick="openPracticeDetail('sericulture')">
+                        <div class="tech-icon" style="background: linear-gradient(135deg, #ede7f6, #b39ddb);"><i
+                                class="fas fa-spider" style="color: #4527a0;"></i></div>
+                        <h4 data-i18n="explore.sericulture">Sericulture</h4>
+                        <p data-i18n="explore.sericultureSub">Silk Production</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== SECTION 7: Market & Prices ========== -->
+            <section class="section-padding explore-section">
+                <div class="explore-section-header">
+                    <div class="explore-section-icon" style="background: linear-gradient(135deg, #e8eaf6, #c5cae9);">
+                        <i class="fas fa-store" style="color: #283593;"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="explore.marketResources">Market & Resources</h3>
+                        <p data-i18n="explore.marketResourcesSub">Seeds, prices & market intelligence</p>
+                    </div>
+                </div>
+                <div class="explore-card-grid">
+                    <!-- 12. Nearby Seeds & Plants -->
+                    <div class="explore-feature-card" onclick="openPracticeDetail('nearby-seeds')">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e8f5e9, #a5d6a7);">
+                            <i class="fas fa-map-marker-alt" style="color: #2e7d32;"></i>
+                        </div>
+                        <h4 data-i18n="explore.nearbySeeds">Nearby Seeds & Plants</h4>
+                        <p data-i18n="explore.nearbySeedsDesc">Find available seed & plant varieties in your nearby market</p>
+                        <span class="feature-badge" style="background: #e8f5e9; color: #2e7d32;" data-i18n="explore.badgeLocation">Location</span>
+                    </div>
+                    <!-- 16. Market Prices -->
+                    <div class="explore-feature-card" onclick="switchView('market-view'); renderMarket('All');">
+                        <div class="feature-icon-wrap" style="background: linear-gradient(135deg, #e8eaf6, #9fa8da);">
+                            <i class="fas fa-rupee-sign" style="color: #283593;"></i>
+                        </div>
+                        <h4 data-i18n="explore.marketPrice">Today's Market Price</h4>
+                        <p data-i18n="explore.marketPriceDesc">Live daily market price for your products — powered by real-time data</p>
+                        <span class="feature-badge" style="background: #e8eaf6; color: #283593;" data-i18n="explore.badgeLive">Live</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== Existing Agroecology Practices ========== -->
+            <section class="section-padding explore-section">
+                <div class="explore-section-header">
+                    <div class="explore-section-icon" style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9);">
+                        <i class="fas fa-leaf" style="color: #2e7d32;"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="explore.agroecology">Agroecology Practices</h3>
+                        <p data-i18n="explore.agroecologySub">Sustainable farming techniques</p>
+                    </div>
+                </div>
+                <div class="lesson-list">
+                    <div class="lesson-item" onclick="openPracticeDetail('crop-rotation')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #e8f5e9;">
+                            <i class="fas fa-sync-alt" style="color: #2e7d32;"></i>
+                        </div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.cropRotationPractice">Crop Rotation</h4>
+                            <p data-i18n="explore.cropRotationPracticeSub">Soil Health • Essential</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                    <div class="lesson-item" onclick="openPracticeDetail('intercropping')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #fff3e0;">
+                            <i class="fab fa-pagelines" style="color: #ef6c00;"></i>
+                        </div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.intercropping">Intercropping</h4>
+                            <p data-i18n="explore.intercroppingSub">Efficiency • Intermediate</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                    <div class="lesson-item" onclick="openPracticeDetail('agroforestry')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #e3f2fd;">
+                            <i class="fas fa-tree" style="color: #1565c0;"></i>
+                        </div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.agroforestryPractice">Agroforestry</h4>
+                            <p data-i18n="explore.agroforestryPracticeSub">Ecosystem • Advanced</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                    <div class="lesson-item" onclick="openPracticeDetail('biocontrol')" style="cursor:pointer;">
+                        <div class="course-thumb" style="background-color: #f3e5f5;">
+                            <i class="fas fa-bug" style="color: #7b1fa2;"></i>
+                        </div>
+                        <div class="lesson-details">
+                            <h4 data-i18n="explore.bioControlPractice">Bio-Control</h4>
+                            <p data-i18n="explore.bioControlPracticeSub">Pest Management • Basic</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #ccc;"></i>
+                    </div>
+                </div>
+            </section>
+
+            <div style="height: 80px;"></div>
+        </main>
+
+        <!-- ===== PRACTICE DETAIL OVERLAY ===== -->
+        <div id="practice-detail-view" class="detail-view">
+            <div class="detail-header">
+                <i class="fas fa-arrow-left back-btn" onclick="closePracticeDetail()"></i>
+                <h2 id="practice-detail-title">Practice</h2>
+                <i class="fas fa-share-alt" style="color: #2e7d32; cursor:pointer;"></i>
+            </div>
+            <div id="practice-detail-body" style="padding: 0; flex: 1; overflow-y: auto;">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+
+        <!-- Profile View -->
+        <main class="app-content" id="profile-view" style="display: none;">
+            <section class="section-padding" style="text-align: center; padding-top: 3rem;">
+                <div style="position: relative; display: inline-block;">
+                    <img id="profile-img"
+                        src="https://ui-avatars.com/api/?name=Farmer+John&background=2e7d32&color=fff&size=128"
+                        alt="Profile"
+                        style="border-radius: 50%; margin-bottom: 1rem; border: 4px solid #e8f5e9; width: 100px; height: 100px; object-fit: cover;">
+                    <label for="img-upload"
+                        style="position: absolute; bottom: 15px; right: 0; background: #2e7d32; color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid white;">
+                        <i class="fas fa-camera" style="font-size: 0.8rem;"></i>
+                    </label>
+                    <input type="file" id="img-upload" style="display: none;" accept="image/*"
+                        onchange="updateProfileImage(this)">
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <h2 id="profile-name" contenteditable="true" style="border-bottom: 1px dashed #ccc; padding: 0 5px;"
+                        onblur="saveProfile()">Farmer John</h2>
+                    <i class="fas fa-pencil-alt" style="color: #9ca3af; font-size: 0.9rem;"></i>
+                </div>
+                <p id="profile-role" contenteditable="true"
+                    style="color: #6b7280; margin-top: 4px; border-bottom: 1px dashed #eee; display: inline-block; min-width: 100px;"
+                    onblur="saveProfile()">Sustainable Farmer</p>
+
+                <div class="stats-grid" style="margin-top: 2rem;">
+                    <div
+                        style="background: white; padding: 1rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="color: #2e7d32;" id="stat-crops">12</h3>
+                        <p style="font-size: 0.8rem; color: #6b7280;" data-i18n="profile.crops">Crops</p>
+                    </div>
+                    <div
+                        style="background: white; padding: 1rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="color: #f59e0b;" id="stat-courses">5</h3>
+                        <p style="font-size: 0.8rem; color: #6b7280;" data-i18n="profile.courses">Courses</p>
+                    </div>
+                    <div
+                        style="background: white; padding: 1rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <h3 style="color: #1565c0;">Top</h3>
+                        <p style="font-size: 0.8rem; color: #6b7280;" data-i18n="profile.rank">Rank</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: left;">
+                    <h3 style="margin-bottom: 1rem;" data-i18n="profile.myCourses">My Courses</h3>
+                    <div id="course-list">
+                        <!-- Dynamic Course List -->
+                        <p style="color:#666; font-size:0.9rem;" data-i18n="profile.noCourses">No courses started yet.</p>
+                    </div>
+
+                    <h3 style="margin-bottom: 1rem; margin-top: 2rem;" data-i18n="profile.settings">Settings</h3>
+                    <div class="lesson-item" style="cursor: pointer;" onclick="handleMegaMenuAction('settings', this)">
+                        <i class="fas fa-cog" style="color: #6b7280; font-size: 1.2rem;"></i>
+                        <div class="lesson-details">
+                            <h4 data-i18n="profile.appSettings">App Settings</h4>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-bottom: 1rem; margin-top: 2rem;">Data Safety</h3>
+                    <div class="lesson-item" style="cursor: pointer; background: #e8f5e9; border: 1px solid #c8e6c9;" onclick="exportAppDataToFile()">
+                        <i class="fas fa-file-export" style="color: #2e7d32; font-size: 1.2rem;"></i>
+                        <div class="lesson-details">
+                            <h4>Export Safe Storage</h4>
+                            <p style="font-size: 0.75rem; color: #666;">Downloads your data as a separate JSON file.</p>
+                        </div>
+                        <i class="fas fa-download" style="color: #2e7d32; font-size: 0.9rem;"></i>
+                    </div>
+
+                    <div class="lesson-item" style="margin-top: 10px; cursor: pointer;" onclick="handleMegaMenuAction('logout', this)">
+                        <i class="fas fa-sign-out-alt" style="color: #ef5350; font-size: 1.2rem;"></i>
+                        <div class="lesson-details">
+                            <h4 style="color: #ef5350;" data-i18n="profile.logout">Log Out</h4>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div style="height: 80px;"></div>
+        </main>
+
+        <!-- Market View -->
+        <main class="app-content" id="market-view" style="display: none; padding-top: 1rem; background: #f9fafb;">
+            <div class="marketplace-header" style="padding: 0 1.5rem; margin-bottom: 1rem;">
+                <h2 data-i18n="market.title" style="color: #2e7d32;">Today's Mandi Prices</h2>
+                <p data-i18n="market.subtitle" style="color: #6b7280; font-size: 0.9rem;">Live wholesale prices in Tamil Nadu (Uzhavan App Data)</p>
+            </div>
+
+            <!-- Market Filters -->
+            <div class="filter-chips" style="padding: 0 1.5rem; margin-bottom: 1rem;">
+                <div class="chip active market-chip" onclick="filterMarket('All', this)" data-i18n="market.filterAll">All</div>
+                <div class="chip market-chip" onclick="filterMarket('Vegetables', this)" data-i18n="market.filterVeg">Vegetables</div>
+                <div class="chip market-chip" onclick="filterMarket('Fruits', this)" data-i18n="market.filterFruits">Fruits</div>
+                <div class="chip market-chip" onclick="filterMarket('Plants', this)" data-i18n="market.filterPlants">Plants</div>
+            </div>
+
+            <!-- Market List container -->
+            <div id="market-list" style="padding: 0 1.5rem; display: grid; gap: 12px;">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div style="height: 100px;"></div>
+        </main>
+
+        <!-- Detailed View (Hidden by default) -->
+        <div id="detail-view" class="detail-view">
+            <div class="detail-header">
+                <i class="fas fa-arrow-left back-btn" onclick="closeDetail()"></i>
+                <h2 id="detail-title">Crop Name</h2>
+                <i class="far fa-heart"></i>
+            </div>
+
+            <div class="video-hero">
+                <div class="video-placeholder">
+                    <i class="fas fa-play-circle"></i>
+                    <img id="detail-hero-img" src="" alt="Crop Hero">
+                </div>
+                <div class="hero-overlay">
+                    <span class="tag" id="detail-category">Vegetable</span>
+                    <p>Master Class • 4 Modules</p>
+                </div>
+            </div>
+
+            <div class="detail-content">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('guide')">Guide</div>
+                    <div class="tab" onclick="switchTab('qa')">Q&A</div>
+                    <div class="tab" onclick="switchTab('reviews')">Reviews</div>
+                </div>
+
+                <!-- TAB 1: GUIDE (Existing) -->
+                <div id="tab-guide" class="tab-content">
+                    <div class="module-list">
+                        <!-- Module 1: Planting -->
+                        <div class="module-item">
+                            <div class="module-number">01</div>
+                            <div class="module-info">
+                                <h4>Best Planting Time</h4>
+                                <p>Seasonal Guide & Soil Prep</p>
+                            </div>
+                            <i class="fas fa-play-circle play-btn"></i>
+                        </div>
+
+                        <!-- Module 2: Fertilizers -->
+                        <div class="module-item">
+                            <div class="module-number">02</div>
+                            <div class="module-info">
+                                <h4>Organic Fertilizers</h4>
+                                <p>Manure, Compost & NPK</p>
+                            </div>
+                            <i class="fas fa-play-circle play-btn"></i>
+                        </div>
+
+                        <!-- Module 3: Farming Process -->
+                        <div class="module-item">
+                            <div class="module-number">03</div>
+                            <div class="module-info">
+                                <h4>Farming Process</h4>
+                                <p>Irrigation & Weeding</p>
+                            </div>
+                            <i class="fas fa-play-circle play-btn"></i>
+                        </div>
+
+                        <!-- Module 4: Harvest -->
+                        <div class="module-item">
+                            <div class="module-number">04</div>
+                            <div class="module-info">
+                                <h4>Harvesting & Storage</h4>
+                                <p>Yield Maximization</p>
+                            </div>
+                            <i class="fas fa-play-circle play-btn"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Q&A (New) -->
+                <div id="tab-qa" class="tab-content" style="display: none;">
+                    <div class="comment-input-area" style="margin-bottom: 20px;">
+                        <textarea id="qa-input" placeholder="Ask a question about this crop..."
+                            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; margin-bottom: 8px;"></textarea>
+                        <button class="btn-primary" onclick="postComment('qa')"
+                            style="background: #2e7d32; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 500;">Post
+                            Question</button>
+                    </div>
+                    <div id="qa-list" class="comments-list">
+                        <!-- Sample Q&A -->
+                        <div class="comment-item"
+                            style="border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 12px;">
+                            <div style="display: flex; gap: 8px; margin-bottom: 4px;">
+                                <strong>Raju Farmer</strong> <span style="font-size: 0.8rem; color: #888;">2 days
+                                    ago</span>
+                            </div>
+                            <p>What is the best fertilizer for this season during heavy rains?</p>
+                            <div style="margin-top: 6px; padding-left: 12px; border-left: 2px solid #ddd;">
+                                <small><strong>Expert:</strong> Use organic compost with drainage focus.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: REVIEWS (New) -->
+                <div id="tab-reviews" class="tab-content" style="display: none;">
+                    <div class="review-input-area"
+                        style="margin-bottom: 20px; background: #f9f9f9; padding: 15px; border-radius: 12px;">
+                        <h4>Write a Review</h4>
+                        <div class="star-rating" style="color: #f57f17; font-size: 1.2rem; margin-bottom: 8px;">
+                            <i class="far fa-star" onclick="setRating(1)"></i>
+                            <i class="far fa-star" onclick="setRating(2)"></i>
+                            <i class="far fa-star" onclick="setRating(3)"></i>
+                            <i class="far fa-star" onclick="setRating(4)"></i>
+                            <i class="far fa-star" onclick="setRating(5)"></i>
+                        </div>
+                        <textarea id="review-input" placeholder="Share your farming experience..."
+                            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; margin-bottom: 8px;"></textarea>
+                        <button class="btn-primary" onclick="postComment('review')"
+                            style="background: #2e7d32; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 500;">Submit
+                            Review</button>
+                    </div>
+                    <div id="review-list" class="comments-list">
+                        <!-- Sample Review -->
+                        <div class="comment-item"
+                            style="border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <strong>Sita Devi</strong>
+                                <div style="color: #f57f17;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                            <p>Excellent guide! My yield increased by 20% following the planting schedule.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chatbot Floating Button -->
+        <div id="chatbot-fab" onclick="toggleChatbot()">
+            <i class="fas fa-robot"></i>
+            <div class="fab-pulse"></div>
+        </div>
+
+        <!-- AI Chatbot Panel -->
+        <div id="chatbot-panel">
+            <div class="chatbot-header">
+                <div class="chatbot-header-left">
+                    <div class="chatbot-avatar">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="chatbot.title">AgroBot AI</h3>
+                        <span class="chatbot-status"><span class="status-dot"></span><span data-i18n="chatbot.status">Online • Agriculture Expert</span></span>
+                    </div>
+                </div>
+                <div class="chatbot-header-actions">
+                    <button class="chatbot-action-btn" onclick="clearChat()" title="Clear Chat">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    <button class="chatbot-action-btn" onclick="toggleChatbot()" title="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Topics -->
+            <div class="chatbot-topics" id="chatbot-topics">
+                <button class="quick-topic" onclick="askQuickTopic('What crops grow best in summer?')">
+                    <i class="fas fa-sun"></i> <span data-i18n="chatbot.summerCrops">Summer Crops</span>
+                </button>
+                <button class="quick-topic" onclick="askQuickTopic('How to improve soil fertility?')">
+                    <i class="fas fa-mountain"></i> <span data-i18n="chatbot.soilHealth">Soil Health</span>
+                </button>
+                <button class="quick-topic" onclick="askQuickTopic('Best organic fertilizers for vegetables?')">
+                    <i class="fas fa-leaf"></i> <span data-i18n="chatbot.organicFertilizers">Organic Fertilizers</span>
+                </button>
+                <button class="quick-topic" onclick="askQuickTopic('How to manage pests naturally?')">
+                    <i class="fas fa-bug"></i> <span data-i18n="chatbot.pestControl">Pest Control</span>
+                </button>
+                <button class="quick-topic" onclick="askQuickTopic('What are drip irrigation benefits?')">
+                    <i class="fas fa-tint"></i> <span data-i18n="chatbot.irrigation">Irrigation</span>
+                </button>
+                <button class="quick-topic" onclick="askQuickTopic('How to start organic farming?')">
+                    <i class="fas fa-spa"></i> <span data-i18n="chatbot.organicFarming">Organic Farming</span>
+                </button>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chatbot-messages" id="chatbot-messages">
+                <!-- Welcome message injected by JS -->
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chatbot-input-area">
+                <div class="chatbot-input-wrapper">
+                    <input type="text" id="chatbot-input" placeholder="Ask anything about farming..." data-i18n-placeholder="chatbot.inputPlaceholder"
+                        onkeydown="if(event.key==='Enter') sendChatMessage()" autocomplete="off">
+                    <button class="chatbot-send-btn" onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <p class="chatbot-disclaimer" data-i18n="chatbot.disclaimer">AgroBot provides general farming guidance. Consult local experts for
+                    specific advice.</p>
+            </div>
+        </div>
+
+        <!-- AI Scanner Overlay -->
+        <div id="scanner-overlay" class="detail-view">
+            <div class="detail-header"
+                style="background: linear-gradient(135deg, #1b5e20, #2e7d32); color:white; padding: 1.2rem; display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button class="back-btn" onclick="closeScanner()"
+                        style="color:white; border:none; background:none; font-size:1.2rem; cursor:pointer;"><i
+                            class="fas fa-arrow-left"></i></button>
+                    <h3 style="margin:0; font-size:1.2rem;">AI Plant Scanner</h3>
+                </div>
+                <i class="fas fa-leaf" style="font-size:1.2rem; opacity:0.8;"></i>
+            </div>
+
+            <div class="scanner-body"
+                style="height: calc(100vh - 66px); background: #000; position:relative; display:flex; flex-direction:column;">
+
+                <!-- Viewfinder Area -->
+                <div id="scanner-viewfinder"
+                    style="flex:1; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                    <!-- Simulated Camera Feed / Uploaded Image -->
+                    <img id="scanned-image" src=""
+                        style="width:100%; height:100%; object-fit:cover; display:none; opacity:0.6;">
+                    <div id="camera-placeholder" style="color:white; text-align:center;">
+                        <i class="fas fa-camera" style="font-size:4rem; margin-bottom:1rem; opacity:0.5;"></i>
+                        <p style="opacity:0.8;">Point camera at plant leaf or crop</p>
+                    </div>
+
+                    <!-- Scanning Animation Grid -->
+                    <div id="scan-grid"
+                        style="position:absolute; top:10%; left:10%; right:10%; bottom:10%; border:2px solid rgba(105, 240, 174, 0.5); object-fit:contain; display:none;">
+                        <div class="scan-line"
+                            style="width:100%; height:3px; background:#69f0ae; position:absolute; box-shadow:0 0 10px #69f0ae; animation: scanAnim 2s linear infinite;">
+                        </div>
+                        <div
+                            style="position:absolute; top:-5px; left:-5px; width:20px; height:20px; border-top:3px solid #69f0ae; border-left:3px solid #69f0ae;">
+                        </div>
+                        <div
+                            style="position:absolute; top:-5px; right:-5px; width:20px; height:20px; border-top:3px solid #69f0ae; border-right:3px solid #69f0ae;">
+                        </div>
+                        <div
+                            style="position:absolute; bottom:-5px; left:-5px; width:20px; height:20px; border-bottom:3px solid #69f0ae; border-left:3px solid #69f0ae;">
+                        </div>
+                        <div
+                            style="position:absolute; bottom:-5px; right:-5px; width:20px; height:20px; border-bottom:3px solid #69f0ae; border-right:3px solid #69f0ae;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls Area -->
+                <div id="scanner-controls"
+                    style="background:#1f2937; padding:2rem; border-top-left-radius:24px; border-top-right-radius:24px; display:flex; flex-direction:column; gap:1.5rem;">
+                    <div style="display:flex; justify-content:space-around; align-items:center;">
+                        <button onclick="document.getElementById('file-upload').click()"
+                            style="width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,0.1); border:none; color:white; font-size:1.2rem; cursor:pointer;"><i
+                                class="fas fa-image"></i></button>
+                        <input type="file" id="file-upload" accept="image/*" style="display:none;"
+                            onchange="handleImageScanned(this)">
+
+                        <!-- Direct Camera Button -->
+                        <button onclick="document.getElementById('camera-upload').click()"
+                            style="width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,0.1); border:none; color:white; font-size:1.2rem; cursor:pointer;"><i
+                                class="fas fa-camera"></i></button>
+                        <input type="file" id="camera-upload" accept="image/*" capture="environment"
+                            style="display:none;" onchange="handleImageScanned(this)">
+
+                        <!-- Shutter Button -->
+                        <button onclick="triggerScan()"
+                            style="width:70px; height:70px; border-radius:50%; background:white; border:4px solid #43a047; box-shadow:0 0 15px rgba(67, 160, 71, 0.5); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:transform 0.2s;">
+                            <div style="width:54px; height:54px; border-radius:50%; background:#e8f5e9;"></div>
+                        </button>
+
+                        <button
+                            style="width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,0.1); border:none; color:white; font-size:1.2rem; cursor:pointer;"><i
+                                class="fas fa-bolt"></i></button>
+                    </div>
+                    <div style="text-align:center; color:white; font-size:0.85rem; opacity:0.7;">Upload from gallery
+                        or take
+                        a live photo</div>
+                </div>
+
+                <!-- Results Panel (Sliding up) -->
+                <div id="scan-results-panel"
+                    style="position:absolute; bottom:-100%; left:0; width:100%; height:85%; background:#f9fafb; border-top-left-radius:24px; border-top-right-radius:24px; box-shadow:0 -5px 20px rgba(0,0,0,0.2); transition:bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1); display:flex; flex-direction:column;">
+                    <div
+                        style="padding:15px; text-align:center; background:white; border-top-left-radius:24px; border-top-right-radius:24px; border-bottom:1px solid #eee;">
+                        <div style="width:40px; height:5px; background:#ddd; border-radius:5px; margin:0 auto 10px;">
+                        </div>
+                        <h3
+                            style="margin:0; color:#1f2937; display:flex; align-items:center; justify-content:center; gap:8px;">
+                            <i class="fas fa-check-circle" style="color:#2e7d32;"></i> Scan Complete
+                        </h3>
+                    </div>
+                    <div id="scan-results-content" style="flex:1; overflow-y:auto; padding:20px;">
+                        <!-- Results populated by JS -->
+                    </div>
+                    <div style="padding:15px; background:white; border-top:1px solid #eee;">
+                        <button onclick="resetScanner()"
+                            style="width:100%; padding:14px; background:#f3f4f6; color:#1f2937; border:none; border-radius:12px; font-weight:600; font-size:1rem; cursor:pointer;">Scan
+                            Another Plant</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+            <a href="#home" class="nav-item active" data-target="home-view">
+                <i class="fas fa-home"></i>
+                <span data-i18n="nav.home">Home</span>
+            </a>
+            <a href="#explore" class="nav-item" data-target="explore-view">
+                <i class="fas fa-compass"></i>
+                <span data-i18n="nav.explore">Explore</span>
+            </a>
+            <a href="#scanner" class="nav-item camera-btn" onclick="event.preventDefault(); openScanner();">
+                <i class="fas fa-camera"></i>
+                <span data-i18n="nav.scan">Scan</span>
+            </a>
+            <a href="#chatbot" class="nav-item" onclick="event.preventDefault(); toggleChatbot()">
+                <i class="fas fa-robot"></i>
+                <span data-i18n="nav.agrobot">AgroBot</span>
+            </a>
+            <a href="#profile" class="nav-item" data-target="profile-view">
+                <i class="fas fa-user-circle"></i>
+                <span data-i18n="nav.profile">Profile</span>
+            </a>
+        </nav>
+
+        <!-- Profile Mega Menu -->
+        <div class="profile-mega-menu" id="profile-mega-menu">
+            <div class="mega-menu-header">
+                <img src="https://ui-avatars.com/api/?name=User&background=2e7d32&color=fff&size=100" alt="Avatar" class="mega-menu-avatar" id="mega-menu-avatar">
+                <div class="mega-menu-info">
+                    <h4 id="mega-menu-name">User</h4>
+                    <p id="mega-menu-role">Sustainable Farmer</p>
+                </div>
+            </div>
+            
+            <div class="mega-menu-section">
+                <h5 data-i18n="mega.myFarming">My Farming</h5>
+                <div class="mega-menu-list">
+                    <a class="mega-menu-item" onclick="handleMegaMenuAction('profile', this)"><i class="fas fa-user"></i> <span data-i18n="mega.profile">Profile</span></a>
+                    <a class="mega-menu-item" onclick="handleMegaMenuAction('fields', this)"><i class="fas fa-map-marked"></i> <span data-i18n="mega.myFields">My Fields</span></a>
+                    <a class="mega-menu-item" onclick="handleMegaMenuAction('saved', this)"><i class="fas fa-bookmark"></i> <span data-i18n="mega.savedCrops">Saved Crops</span></a>
+                </div>
+            </div>
+
+            <div class="mega-menu-section">
+                <h5 data-i18n="mega.community">Community</h5>
+                <div class="mega-menu-list">
+                    <a class="mega-menu-item" onclick="handleMegaMenuAction('market', this)"><i class="fas fa-store"></i> <span data-i18n="mega.marketplace">Marketplace Listings</span></a>
+                    <a class="mega-menu-item" onclick="handleMegaMenuAction('posts', this)"><i class="fas fa-comments"></i> <span data-i18n="mega.communityPosts">Community Posts</span></a>
+                    <a class="mega-menu-item" onclick="handleMegaMenuAction('courses', this)"><i class="fas fa-book"></i> <span data-i18n="mega.learningCourses">Learning Courses</span></a>
+                </div>
+            </div>
+
+            <div class="mega-menu-section">
+                <div class="mega-menu-list">
+                    <a class="mega-menu-item" onclick="handleMegaMenuAction('settings', this)"><i class="fas fa-cog"></i> <span data-i18n="mega.settings">Settings</span></a>
+                    <a class="mega-menu-item" onclick="handleMegaMenuAction('notifications', this)"><i class="fas fa-bell"></i> <span data-i18n="mega.notifications">Notifications</span></a>
+                    <a class="mega-menu-item" style="color: #ef5350;" onclick="handleMegaMenuAction('logout', this)"><i class="fas fa-sign-out-alt" style="color: #ef5350;"></i> <span data-i18n="mega.logout">Logout</span></a>
+                </div>
+            </div>
+        </div>
+
+        <script src="i18n.js"></script>
+        <script src="crops-data.js"></script>
+        <script src="practice-data-general.js"></script>
+        <script src="explore-data-1.js"></script>
+        <script src="explore-data-2.js"></script>
+        <!-- Load DB before script -->
+        <script src="db.js"></script>
+        <script type="module" src="firebase-config.js"></script>
+        <script src="data-service.js"></script>
+        <script src="script.js"></script>
+        <script src="tech-data.js"></script>
+        <script src="chatbot-data.js"></script>
+        <script src="chatbot.js"></script>
+    </div>
+</body>
+
+</html>

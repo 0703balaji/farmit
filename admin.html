@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AgroLearn - Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-header {
+            background: #1b1b1b;
+            color: white;
+            padding: 1.5rem;
+        }
+
+        .admin-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .btn-admin {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .flash-preview {
+            background: #fff3e0;
+            border-left: 4px solid #ef6c00;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        /* Chatbot Admin Styles */
+        .bot-section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #e8f5e9;
+        }
+
+        .bot-section-header i {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .bot-section-header h3 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .bot-section-header p {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            display: inline-block;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #ccc;
+            border-radius: 26px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked+.toggle-slider {
+            background: #2e7d32;
+        }
+
+        .toggle-switch input:checked+.toggle-slider::before {
+            transform: translateX(24px);
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: 500;
+            font-size: 0.92rem;
+        }
+
+        .setting-desc {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag-item {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 1px solid #a5d6a7;
+            color: #1b5e20;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            color: #c62828;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .qa-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .qa-card strong {
+            color: #2e7d32;
+            font-size: 0.85rem;
+        }
+
+        .qa-card p {
+            font-size: 0.82rem;
+            color: #374151;
+            margin-top: 4px;
+        }
+
+        .qa-delete {
+            float: right;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 3px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .preview-box {
+            background: #f0f4f0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+            border: 1px dashed #a5d6a7;
+        }
+
+        .preview-box .preview-bubble {
+            background: white;
+            padding: 10px 14px;
+            border-radius: 14px 14px 14px 4px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .stat-card-admin {
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-card-admin h4 {
+            font-size: 1.5rem;
+            color: #2e7d32;
+            margin-bottom: 4px;
+        }
+
+        .stat-card-admin p {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #2e7d32;
+            border: 2px solid #2e7d32;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .admin-tab-bar {
+            display: flex;
+            gap: 0;
+            background: #f3f4f6;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+
+        .admin-tab.active {
+            background: white;
+            color: #1b5e20;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .admin-tab i {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="admin-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Admin Panel</h2>
+            <a href="index.html" style="color: white; font-size: 0.9rem;"><i class="fas fa-sign-out-alt"></i> Exit</a>
+        </div>
+        <p style="font-size: 0.85rem; opacity: 0.7;">Manage AgroLearn Content</p>
+    </header>
+
+    <main style="padding: 1.5rem; max-width: 600px; margin: 0 auto;">
+
+        <!-- Admin Tab Navigation -->
+        <div class="admin-tab-bar">
+            <div class="admin-tab active" onclick="switchAdminTab('content')">
+                <i class="fas fa-newspaper"></i> Content
+            </div>
+            <div class="admin-tab" onclick="switchAdminTab('chatbot')">
+                <i class="fas fa-robot"></i> AgroBot
+            </div>
+            <div class="admin-tab" onclick="switchAdminTab('users')">
+                <i class="fas fa-users"></i> Users
+            </div>
+            <div class="admin-tab" onclick="switchAdminTab('catalog')">
+                <i class="fas fa-leaf"></i> Catalog Edit
+            </div>
+        </div>
+
+        <!-- ========== CONTENT TAB ========== -->
+        <div id="tab-content" class="admin-tab-content">
+            <!-- Flash News Manager -->
+            <section class="admin-section">
+                <h3 style="margin-bottom: 1rem;"><i class="fas fa-bullhorn"></i> Flash News</h3>
+                <div class="form-group">
+                    <label>News Content</label>
+                    <input type="text" id="newsInput" placeholder="e.g. Monsoon arriving early! Prepare fields.">
+                </div>
+                <button class="btn-admin" onclick="updateFlashNews()">Update Flash News</button>
+                <div id="flashPreview" class="flash-preview">
+                    <strong>Preview:</strong> <span id="newsText"></span>
+                </div>
+            </section>
+
+            <!-- Add Crop Manager -->
+            <section class="admin-section">
+                <h3 style="margin-bottom: 1rem;"><i class="fas fa-plus-circle"></i> Add New Crop</h3>
+                <form id="addCropForm" onsubmit="addNewCrop(event)">
+                    <div class="form-group">
+                        <label>Crop Name</label>
+                        <input type="text" id="cropName" required placeholder="e.g. Dragon Fruit">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="cropCategory">
+                            <option value="vegetable">Vegetable</option>
+                            <option value="fruit">Fruit</option>
+                            <option value="grain">Grain</option>
+                            <option value="commercial">Commercial</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Crop Image</label>
+                        <input type="file" id="cropImage" accept="image/*" required
+                            onchange="encodeAddNewCropImage(this)" style="padding: 0.5rem 0;">
+                        <input type="hidden" id="cropImageBase64">
+                        <div style="margin-top: 5px;"><img id="cropImagePreview" src=""
+                                style="max-height: 100px; display: none; border-radius: 8px; border: 1px solid #ddd;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (Short)</label>
+                        <textarea id="cropDesc" rows="2" placeholder="Brief farming guide summary..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Video Module Title (Demo)</label>
+                        <input type="text" id="cropVideo" placeholder="e.g. Sowing Techniques">
+                    </div>
+                    <button type="submit" class="btn-admin">Publish Crop</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- ========== CHATBOT TAB ========== -->
+        <div id="tab-chatbot" class="admin-tab-content" style="display: none;">
+
+            <!-- Bot Identity & Status -->
+            <section class="admin-section">
+                <div class="bot-section-header">
+                    <i class="fas fa-robot" style="background: #e8f5e9; color: #2e7d32;"></i>
+                    <div>
+                        <h3>Bot Identity & Status</h3>
+                        <p>Configure bot name, status and appearance</p>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Enable AgroBot</div>
+                        <div class="setting-desc">Show chatbot on the main app</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="botEnabled" checked onchange="saveBotSettings()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Show Floating Button</div>
+                        <div class="setting-desc">Display the green FAB on screen</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="botFabVisible" checked onchange="saveBotSettings()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Bot Name</label>
+                    <input type="text" id="botName" value="AgroBot AI" placeholder="e.g. AgroBot AI">
+                </div>
+
+                <div class="form-group">
+                    <label>Bot Subtitle / Status Text</label>
+                    <input type="text" id="botSubtitle" value="Online • Agriculture Expert"
+                        placeholder="e.g. Online • Agriculture Expert">
+                </div>
+
+                <button class="btn-admin" onclick="saveBotIdentity()">Save Bot Identity</button>
+            </section>
+
+            <!-- Welcome Message -->
+            <section class="admin-section">
+                <div class="bot-section-header">
+                    <i class="fas fa-comment-dots" style="background: #fff3e0; color: #ef6c00;"></i>
+                    <div>
+                        <h3>Welcome Message</h3>
+                        <p>First message users see when they open the chatbot</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Welcome Message</label>
+                    <textarea id="botWelcomeMsg" rows="4" placeholder="Hello! 🌾 I'm AgroBot..."></textarea>
+                </div>
+
+                <div class="preview-box">
+                    <div style="font-size:0.7rem; color:#6b7280; margin-bottom:8px;">📱 PREVIEW</div>
+                    <div class="preview-bubble" id="welcomePreview">
+                        Hello! 🌾 I'm AgroBot, your AI agriculture assistant.
+                    </div>
+                </div>
+
+                <button class="btn-admin" style="margin-top: 12px;" onclick="saveBotWelcome()">Save Welcome
+                    Message</button>
+            </section>
+
+            <!-- Quick Topics -->
+            <section class="admin-section">
+                <div class="bot-section-header">
+                    <i class="fas fa-tags" style="background: #e3f2fd; color: #1565c0;"></i>
+                    <div>
+                        <h3>Quick Topic Buttons</h3>
+                        <p>Suggestion pills shown at the top of the chat</p>
+                    </div>
+                </div>
+
+                <div class="tag-list" id="topicTagList">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <input type="text" id="newTopicLabel" placeholder="Label (e.g. Soil Health)">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 8px;">
+                    <input type="text" id="newTopicQuestion"
+                        placeholder="Question (e.g. How to improve soil fertility?)">
+                </div>
+                <div class="form-group" style="margin-top: 8px;">
+                    <label>Icon (FontAwesome class)</label>
+                    <select id="newTopicIcon">
+                        <option value="fa-sun">☀️ Sun</option>
+                        <option value="fa-mountain">🏔️ Mountain</option>
+                        <option value="fa-leaf">🍃 Leaf</option>
+                        <option value="fa-bug">🐛 Bug</option>
+                        <option value="fa-tint">💧 Water</option>
+                        <option value="fa-spa">🌿 Spa/Organic</option>
+                        <option value="fa-seedling">🌱 Seedling</option>
+                        <option value="fa-tree">🌳 Tree</option>
+                        <option value="fa-cloud-rain">🌧️ Rain</option>
+                        <option value="fa-bolt">⚡ Bolt</option>
+                        <option value="fa-flask">🧪 Flask</option>
+                        <option value="fa-tractor">🚜 Tractor</option>
+                    </select>
+                </div>
+                <button class="btn-admin" onclick="addQuickTopic()">Add Quick Topic</button>
+            </section>
+
+            <!-- Custom Q&A Knowledge -->
+            <section class="admin-section">
+                <div class="bot-section-header">
+                    <i class="fas fa-brain" style="background: #f3e5f5; color: #7b1fa2;"></i>
+                    <div>
+                        <h3>Custom Q&A Knowledge</h3>
+                        <p>Add custom question-answer pairs to the bot</p>
+                    </div>
+                </div>
+
+                <div id="qaList">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Trigger Keywords (comma separated)</label>
+                    <input type="text" id="qaKeywords" placeholder="e.g. dragon fruit, pitaya, exotic fruit">
+                </div>
+                <div class="form-group">
+                    <label>Bot Response (HTML allowed)</label>
+                    <textarea id="qaResponse" rows="4" placeholder="🐉 Dragon Fruit Guide..."></textarea>
+                </div>
+                <button class="btn-admin" onclick="addCustomQA()">Add Q&A Entry</button>
+            </section>
+
+            <!-- Response Settings -->
+            <section class="admin-section">
+                <div class="bot-section-header">
+                    <i class="fas fa-sliders-h" style="background: #fce4ec; color: #c62828;"></i>
+                    <div>
+                        <h3>Response Settings</h3>
+                        <p>Configure how the bot responds</p>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Typing Delay</div>
+                        <div class="setting-desc">Simulated thinking time before response</div>
+                    </div>
+                    <select id="botTypingDelay" onchange="saveBotSettings()"
+                        style="padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="500">Fast (0.5s)</option>
+                        <option value="1000" selected>Normal (1s)</option>
+                        <option value="2000">Slow (2s)</option>
+                        <option value="3000">Very Slow (3s)</option>
+                    </select>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Show Quick Topics</div>
+                        <div class="setting-desc">Display suggestion pills in chat</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="botShowTopics" checked onchange="saveBotSettings()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Show Disclaimer</div>
+                        <div class="setting-desc">"Consult local experts" note at bottom</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="botShowDisclaimer" checked onchange="saveBotSettings()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Disclaimer Text</label>
+                    <input type="text" id="botDisclaimerText"
+                        value="AgroBot provides general farming guidance. Consult local experts for specific advice.">
+                </div>
+                <button class="btn-admin" onclick="saveBotSettings()">Save Settings</button>
+            </section>
+
+            <!-- Chat Analytics -->
+            <section class="admin-section">
+                <div class="bot-section-header">
+                    <i class="fas fa-chart-bar" style="background: #e0f2f1; color: #00695c;"></i>
+                    <div>
+                        <h3>Chat Analytics</h3>
+                        <p>Overview of chatbot usage</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+                    <div class="stat-card-admin">
+                        <h4 id="statTotalChats">0</h4>
+                        <p>Total Chats</p>
+                    </div>
+                    <div class="stat-card-admin">
+                        <h4 id="statCustomQA">0</h4>
+                        <p>Custom Q&A</p>
+                    </div>
+                    <div class="stat-card-admin">
+                        <h4 id="statTopics">6</h4>
+                        <p>Quick Topics</p>
+                    </div>
+                </div>
+
+                <button class="btn-danger" onclick="clearAllChatHistory()"><i class="fas fa-trash"></i> Clear All Chat
+                    History</button>
+                <button class="btn-outline" style="margin-top:8px;" onclick="resetBotDefaults()"><i
+                        class="fas fa-undo"></i> Reset Bot to Defaults</button>
+            </section>
+
+        </div>
+
+        <!-- ========== USERS TAB ========== -->
+        <div id="tab-users" class="admin-tab-content" style="display: none;">
+            <section class="admin-section">
+                <h3 style="margin-bottom: 1rem;"><i class="fas fa-users"></i> User Database</h3>
+                <div id="user-list">
+                    <p>Loading users...</p>
+                </div>
+                <button onclick="loadUsers()"
+                    style="margin-top:10px; background:none; border:none; color:#2e7d32; cursor:pointer; text-decoration:underline;">Refresh
+                    List</button>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- ========== CATALOG EDIT TAB ========== -->
+    <div id="tab-catalog" class="admin-tab-content"
+        style="display: none; padding: 1.5rem; max-width: 600px; margin: 0 auto;">
+        <section class="admin-section">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-seedling"></i> Edit Crops (Plants)</h3>
+            <select id="editCropSelect" onchange="loadCropForEdit()"
+                style="width:100%; padding:0.8rem; border:1px solid #ddd; border-radius:8px; margin-bottom:10px;">
+                <option value="">Select a crop to edit...</option>
+            </select>
+            <div id="editCropFormContainer"
+                style="display:none; margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+                <div class="form-group"><label>Name</label><input type="text" id="editCropName"></div>
+                <div class="form-group"><label>Category</label><input type="text" id="editCropCategory"></div>
+                <div class="form-group"><label>Modules Count</label><input type="number" id="editCropModules" readonly
+                        title="Auto-calculated from modules list below"
+                        style="background: #f3f4f6; color: #9ca3af; cursor: not-allowed;"></div>
+                <div class="form-group"><label>Upload New Image (Optional)</label>
+                    <div style="margin-bottom: 5px;"><img id="editCropImagePreview" src=""
+                            style="max-height: 100px; display: none; border-radius: 8px; border: 1px solid #ddd;"></div>
+                    <input type="file" id="editCropImageFile" accept="image/*" onchange="encodeEditCropImage(this)"
+                        style="padding: 0.5rem 0;">
+                    <input type="hidden" id="editCropImageBase64">
+                </div>
+
+                <div id="editCropModulesContainer"
+                    style="margin-top:20px; border-top:1px solid #ddd; padding-top:15px; margin-bottom:15px;">
+                    <h4 style="margin-bottom: 10px;">Crop Modules (Video Lessons)</h4>
+                    <div id="modulesList"></div>
+                    <button class="btn-primary" onclick="addCropModule()"
+                        style="margin-top:10px; background: #ea580c; border:none; padding: 6px 12px; border-radius:6px; color:white; font-size:0.9rem;">+
+                        Add Video Module</button>
+                </div>
+
+                <button class="btn-admin" onclick="saveEditedCrop()">Save Crop & Modules</button>
+            </div>
+        </section>
+
+        <section class="admin-section">
+            <h3 style="margin-bottom: 1rem;"><i class="fas fa-book"></i> Edit Courses (Practices)</h3>
+            <select id="editCourseSelect" onchange="loadCourseForEdit()"
+                style="width:100%; padding:0.8rem; border:1px solid #ddd; border-radius:8px; margin-bottom:10px;">
+                <option value="">Select a course to edit...</option>
+            </select>
+            <div id="editCourseFormContainer"
+                style="display:none; margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+                <div class="form-group"><label>Title</label><input type="text" id="editCourseTitle"></div>
+                <div class="form-group"><label>Intro</label><textarea id="editCourseIntro" rows="3"></textarea></div>
+                <div class="form-group"><label>Content HTML</label><textarea id="editCourseContent" rows="6"></textarea>
+                </div>
+                <button class="btn-admin" onclick="saveEditedCourse()">Save Course</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Load data scripts to access crops and practiceData -->
+    <script src="db.js"></script>
+    <script src="explore-data-1.js"></script>
+    <script src="explore-data-2.js"></script>
+    <script src="tech-data.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        // ===== INIT =====
+        if (!localStorage.getItem('adminUsers')) {
+            const seedUsers = [{
+                name: "Farmer", role: "Sustainable Farmer",
+                image: "https://ui-avatars.com/api/?name=Farmer&background=2e7d32&color=fff",
+                crops: 12,
+                courses: [
+                    { title: "Organic Tomatoes", status: "Completed", progress: 100 },
+                    { title: "Rice Farming", status: "In Progress", progress: 60 }
+                ]
+            }];
+            localStorage.setItem('adminUsers', JSON.stringify(seedUsers));
+        }
+
+        // Default bot config
+        const DEFAULT_BOT_CONFIG = {
+            enabled: true,
+            fabVisible: true,
+            name: "AgroBot AI",
+            subtitle: "Online • Agriculture Expert",
+            welcomeMessage: "Hello! 🌾 I'm <strong>AgroBot</strong>, your AI agriculture assistant. Ask me anything about crops, soil, fertilizers, irrigation, pest control, organic farming, and more! Use the quick topics above or type your question below.",
+            typingDelay: 1000,
+            showTopics: true,
+            showDisclaimer: true,
+            disclaimerText: "AgroBot provides general farming guidance. Consult local experts for specific advice.",
+            quickTopics: [
+                { label: "Summer Crops", question: "What crops grow best in summer?", icon: "fa-sun" },
+                { label: "Soil Health", question: "How to improve soil fertility?", icon: "fa-mountain" },
+                { label: "Organic Fertilizers", question: "Best organic fertilizers for vegetables?", icon: "fa-leaf" },
+                { label: "Pest Control", question: "How to manage pests naturally?", icon: "fa-bug" },
+                { label: "Irrigation", question: "What are drip irrigation benefits?", icon: "fa-tint" },
+                { label: "Organic Farming", question: "How to start organic farming?", icon: "fa-spa" }
+            ],
+            customQA: []
+        };
+
+        function getBotConfig() {
+            const saved = localStorage.getItem('agroBotConfig');
+            if (saved) {
+                return { ...DEFAULT_BOT_CONFIG, ...JSON.parse(saved) };
+            }
+            return { ...DEFAULT_BOT_CONFIG };
+        }
+
+        function setBotConfig(config) {
+            localStorage.setItem('agroBotConfig', JSON.stringify(config));
+        }
+
+        // ===== ADMIN TAB SWITCHING =====
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.admin-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+
+        // ===== USER MANAGEMENT =====
+        loadUsers();
+
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('adminUsers')) || [];
+            const listEl = document.getElementById('user-list');
+            if (users.length === 0) { listEl.innerHTML = '<p>No users found.</p>'; return; }
+            listEl.innerHTML = '';
+            users.forEach(user => {
+                let coursesHtml = '';
+                if (user.courses && user.courses.length > 0) {
+                    coursesHtml = '<div style="margin-top:5px; padding-left:10px; border-left:2px solid #ddd;">';
+                    user.courses.forEach(c => {
+                        coursesHtml += `<div style="font-size:0.85rem; color:#555;">${c.progress === 100 ? '✅' : '⏳'} ${c.title} (${c.progress}%)</div>`;
+                    });
+                    coursesHtml += '</div>';
+                } else {
+                    coursesHtml = '<div style="font-size:0.85rem; color:#999; margin-top:5px;">No active courses</div>';
+                }
+                const card = document.createElement('div');
+                card.style.cssText = 'border:1px solid #eee;border-radius:8px;padding:10px;margin-bottom:10px;background:#f9f9f9;';
+                card.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
+                        <img src="${user.image || 'https://via.placeholder.com/40'}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+                        <div>
+                            <h4 style="margin:0;font-size:1rem;">${user.name}</h4>
+                            <span style="font-size:0.8rem;color:#2e7d32;background:#e8f5e9;padding:2px 6px;border-radius:4px;">${user.role}</span>
+                        </div>
+                    </div>
+                    <div style="font-size:0.9rem;margin-bottom:5px;"><strong>Stats:</strong> ${user.crops || 0} planted</div>
+                    <div style="font-size:0.9rem;"><strong>Courses:</strong></div>${coursesHtml}`;
+                listEl.appendChild(card);
+            });
+        }
+
+        // ===== FLASH NEWS =====
+        function updateFlashNews() {
+            const news = document.getElementById('newsInput').value;
+            if (news) {
+                document.getElementById('newsText').innerText = news;
+                document.getElementById('flashPreview').style.display = 'block';
+                localStorage.setItem('agroFlashNews', news);
+                alert('Flash News Updated!');
+            }
+        }
+
+        // ===== ADD CROP =====
+        function addNewCrop(e) {
+            e.preventDefault();
+            const newCrop = {
+                id: Date.now(),
+                name: document.getElementById('cropName').value,
+                category: document.getElementById('cropCategory').value,
+                image: document.getElementById('cropImageBase64').value || 'https://via.placeholder.com/500x300?text=No+Image',
+                description: document.getElementById('cropDesc').value,
+                modules: 1
+            };
+            let customCrops = JSON.parse(localStorage.getItem('customCrops')) || [];
+            customCrops.push(newCrop);
+            localStorage.setItem('customCrops', JSON.stringify(customCrops));
+            alert('New crop added successfully!');
+            document.getElementById('addCropForm').reset();
+            document.getElementById('cropImagePreview').style.display = 'none';
+            document.getElementById('cropImagePreview').src = '';
+            document.getElementById('cropImageBase64').value = '';
+        }
+
+        // ===== CHATBOT ADMIN FUNCTIONS =====
+
+        // Load all bot settings into the form
+        function loadBotAdmin() {
+            const config = getBotConfig();
+
+            // Identity
+            document.getElementById('botEnabled').checked = config.enabled;
+            document.getElementById('botFabVisible').checked = config.fabVisible;
+            document.getElementById('botName').value = config.name;
+            document.getElementById('botSubtitle').value = config.subtitle;
+
+            // Welcome
+            document.getElementById('botWelcomeMsg').value = config.welcomeMessage;
+            document.getElementById('welcomePreview').innerHTML = config.welcomeMessage;
+
+            // Settings
+            document.getElementById('botTypingDelay').value = config.typingDelay;
+            document.getElementById('botShowTopics').checked = config.showTopics;
+            document.getElementById('botShowDisclaimer').checked = config.showDisclaimer;
+            document.getElementById('botDisclaimerText').value = config.disclaimerText;
+
+            // Quick topics
+            renderTopicTags(config.quickTopics);
+
+            // Custom QA
+            renderCustomQA(config.customQA);
+
+            // Analytics
+            updateAnalytics(config);
+        }
+
+        // Save bot identity (name, subtitle)
+        function saveBotIdentity() {
+            const config = getBotConfig();
+            config.name = document.getElementById('botName').value || 'AgroBot AI';
+            config.subtitle = document.getElementById('botSubtitle').value || 'Online • Agriculture Expert';
+            config.enabled = document.getElementById('botEnabled').checked;
+            config.fabVisible = document.getElementById('botFabVisible').checked;
+            setBotConfig(config);
+            alert('✅ Bot identity saved!');
+        }
+
+        // Save welcome message
+        function saveBotWelcome() {
+            const config = getBotConfig();
+            const msg = document.getElementById('botWelcomeMsg').value;
+            if (!msg.trim()) { alert('Please enter a welcome message.'); return; }
+            config.welcomeMessage = msg;
+            setBotConfig(config);
+            document.getElementById('welcomePreview').innerHTML = msg;
+            alert('✅ Welcome message saved!');
+        }
+
+        // Live preview as you type
+        document.getElementById('botWelcomeMsg').addEventListener('input', function () {
+            document.getElementById('welcomePreview').innerHTML = this.value || 'Type a welcome message...';
+        });
+
+        // Save general settings
+        function saveBotSettings() {
+            const config = getBotConfig();
+            config.enabled = document.getElementById('botEnabled').checked;
+            config.fabVisible = document.getElementById('botFabVisible').checked;
+            config.typingDelay = parseInt(document.getElementById('botTypingDelay').value);
+            config.showTopics = document.getElementById('botShowTopics').checked;
+            config.showDisclaimer = document.getElementById('botShowDisclaimer').checked;
+            config.disclaimerText = document.getElementById('botDisclaimerText').value;
+            setBotConfig(config);
+        }
+
+        // === Quick Topics ===
+        function renderTopicTags(topics) {
+            const container = document.getElementById('topicTagList');
+            container.innerHTML = '';
+            topics.forEach((t, i) => {
+                container.innerHTML += `
+                    <div class="tag-item">
+                        <i class="fas ${t.icon}"></i> ${t.label}
+                        <span class="tag-remove" onclick="removeQuickTopic(${i})">&times;</span>
+                    </div>`;
+            });
+            document.getElementById('statTopics').innerText = topics.length;
+        }
+
+        function addQuickTopic() {
+            const label = document.getElementById('newTopicLabel').value.trim();
+            const question = document.getElementById('newTopicQuestion').value.trim();
+            const icon = document.getElementById('newTopicIcon').value;
+            if (!label || !question) { alert('Please fill in both label and question.'); return; }
+            const config = getBotConfig();
+            config.quickTopics.push({ label, question, icon });
+            setBotConfig(config);
+            renderTopicTags(config.quickTopics);
+            document.getElementById('newTopicLabel').value = '';
+            document.getElementById('newTopicQuestion').value = '';
+            alert('✅ Quick topic added!');
+        }
+
+        function removeQuickTopic(index) {
+            if (!confirm('Remove this quick topic?')) return;
+            const config = getBotConfig();
+            config.quickTopics.splice(index, 1);
+            setBotConfig(config);
+            renderTopicTags(config.quickTopics);
+        }
+
+        // === Custom Q&A ===
+        function renderCustomQA(qaList) {
+            const container = document.getElementById('qaList');
+            if (qaList.length === 0) {
+                container.innerHTML = '<p style="color:#999;font-size:0.85rem;">No custom Q&A entries yet. Add one below!</p>';
+            } else {
+                container.innerHTML = '';
+                qaList.forEach((qa, i) => {
+                    container.innerHTML += `
+                        <div class="qa-card">
+                            <button class="qa-delete" onclick="removeCustomQA(${i})"><i class="fas fa-trash-alt"></i> Delete</button>
+                            <strong>Keywords:</strong> ${qa.keywords.join(', ')}<br>
+                            <p>${qa.response.substring(0, 120)}${qa.response.length > 120 ? '...' : ''}</p>
+                        </div>`;
+                });
+            }
+            document.getElementById('statCustomQA').innerText = qaList.length;
+        }
+
+        function addCustomQA() {
+            const keywords = document.getElementById('qaKeywords').value.trim();
+            const response = document.getElementById('qaResponse').value.trim();
+            if (!keywords || !response) { alert('Please fill in both keywords and response.'); return; }
+            const config = getBotConfig();
+            config.customQA.push({
+                keywords: keywords.split(',').map(k => k.trim().toLowerCase()),
+                response: response
+            });
+            setBotConfig(config);
+            renderCustomQA(config.customQA);
+            document.getElementById('qaKeywords').value = '';
+            document.getElementById('qaResponse').value = '';
+            alert('✅ Custom Q&A added! The bot will now respond to those keywords.');
+        }
+
+        function removeCustomQA(index) {
+            if (!confirm('Delete this Q&A entry?')) return;
+            const config = getBotConfig();
+            config.customQA.splice(index, 1);
+            setBotConfig(config);
+            renderCustomQA(config.customQA);
+        }
+
+        // === Analytics ===
+        function updateAnalytics(config) {
+            const chatCount = parseInt(localStorage.getItem('agroBotChatCount') || '0');
+            document.getElementById('statTotalChats').innerText = chatCount;
+            document.getElementById('statCustomQA').innerText = config.customQA.length;
+            document.getElementById('statTopics').innerText = config.quickTopics.length;
+        }
+
+        // === Danger Zone ===
+        function clearAllChatHistory() {
+            if (!confirm('⚠️ Clear ALL chat history? This cannot be undone.')) return;
+            localStorage.setItem('agroBotChatCount', '0');
+            localStorage.removeItem('agroBotChatHistory');
+            updateAnalytics(getBotConfig());
+            alert('Chat history cleared!');
+        }
+
+        function resetBotDefaults() {
+            if (!confirm('⚠️ Reset ALL bot settings to defaults? Custom Q&A and topics will be lost.')) return;
+            localStorage.removeItem('agroBotConfig');
+            loadBotAdmin();
+            alert('Bot reset to defaults!');
+        }
+
+        // Init on page load
+        loadBotAdmin();
+
+        // === Catalog Edit ===
+        function populateCatalogEdits() {
+            const cropSelect = document.getElementById('editCropSelect');
+            cropSelect.innerHTML = '<option value="">Select a crop to edit...</option>';
+            if (typeof crops !== 'undefined') {
+                crops.forEach((c, index) => {
+                    cropSelect.innerHTML += `<option value="${index}">${c.name} (${c.category})</option>`;
+                });
+            }
+
+            const courseSelect = document.getElementById('editCourseSelect');
+            courseSelect.innerHTML = '<option value="">Select a course to edit...</option>';
+            if (typeof practiceData !== 'undefined') {
+                Object.keys(practiceData).forEach(key => {
+                    courseSelect.innerHTML += `<option value="${key}">${practiceData[key].title}</option>`;
+                });
+            }
+        }
+
+        function loadCropForEdit() {
+            const index = document.getElementById('editCropSelect').value;
+            const container = document.getElementById('editCropFormContainer');
+            if (index === "") { container.style.display = 'none'; return; }
+
+            const c = crops[index];
+            document.getElementById('editCropName').value = c.name;
+            document.getElementById('editCropCategory').value = c.category;
+            document.getElementById('editCropImageBase64').value = c.image || '';
+            document.getElementById('editCropImagePreview').src = c.image || '';
+            document.getElementById('editCropImagePreview').style.display = c.image ? 'block' : 'none';
+            document.getElementById('editCropImageFile').value = '';
+
+            // Render Modules
+            if (!c.moduleList || c.moduleList.length === 0) {
+                // If no modules, pre-fill with defaults for ease of use
+                c.moduleList = [
+                    { title: 'Best Planting Time', desc: 'Seasonal Guide & Soil Prep', videoDBId: '' },
+                    { title: 'Organic Fertilizers', desc: 'Manure, Compost & NPK', videoDBId: '' },
+                    { title: 'Farming Process', desc: 'Irrigation & Weeding', videoDBId: '' },
+                    { title: 'Harvesting & Storage', desc: 'Yield Maximization', videoDBId: '' }
+                ];
+            }
+            renderCropModules(c);
+            document.getElementById('editCropModules').value = c.moduleList.length;
+
+            container.style.display = 'block';
+        }
+
+        function saveEditedCrop() {
+            const index = document.getElementById('editCropSelect').value;
+            if (index === "") return;
+
+            crops[index].name = document.getElementById('editCropName').value;
+            crops[index].category = document.getElementById('editCropCategory').value;
+            crops[index].image = document.getElementById('editCropImageBase64').value;
+
+            // Save modules
+            if (crops[index].moduleList) {
+                crops[index].moduleList.forEach((mod, idx) => {
+                    const tEl = document.getElementById(`modTitle_${idx}`);
+                    if (tEl) mod.title = tEl.value;
+                    const dEl = document.getElementById(`modDesc_${idx}`);
+                    if (dEl) mod.desc = dEl.value;
+                    const vEl = document.getElementById(`modVideoDBId_${idx}`);
+                    if (vEl) mod.videoDBId = vEl.value;
+                    const uEl = document.getElementById(`modVideoUrl_${idx}`);
+                    if (uEl) mod.videoUrl = uEl.value;
+                });
+                crops[index].modules = crops[index].moduleList.length;
+            }
+
+            localStorage.setItem('editedCrops', JSON.stringify(crops));
+            alert('Crop and its modules updated successfully!');
+            populateCatalogEdits();
+            document.getElementById('editCropSelect').value = index;
+        }
+
+        function renderCropModules(crop) {
+            const list = document.getElementById('modulesList');
+            list.innerHTML = '';
+
+            crop.moduleList.forEach((mod, idx) => {
+                list.innerHTML += `
+                    <div class="form-group" style="padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; background: #fafafa; position: relative;">
+                        <button type="button" style="position:absolute; right:10px; top:10px; color:red; border:none; background:none; cursor:pointer;" onclick="removeCropModule(${idx})"><i class="fas fa-trash"></i></button>
+                        <h5 style="margin-bottom:8px; display:inline-block;">Module ${idx + 1}</h5>
+                        <div><label style="font-size:0.8rem; margin:0;">Title</label>
+                        <input type="text" id="modTitle_${idx}" value="${mod.title || ''}" placeholder="e.g. Best Planting Time" style="margin-bottom:5px;"></div>
+                        <div><label style="font-size:0.8rem; margin:0;">Description</label>
+                        <input type="text" id="modDesc_${idx}" value="${mod.desc || ''}" style="margin-bottom:5px;" placeholder="e.g. Seasonal Guide & Soil Prep"></div>
+                        
+                        <div><label style="font-size:0.8rem; margin:0;">Upload Video File</label>
+                        <input type="file" accept="video/*" onchange="uploadModuleVideo(this, ${idx})" style="padding: 4px 0; font-size: 0.8rem;"></div>
+                        
+                        <p id="modStatus_${idx}" style="font-size: 0.8rem; color: #1565c0; font-weight:500; margin-top:2px;">
+                            ${mod.videoDBId ? '✅ Video File Uploaded to DB' : 'No local video file'}
+                        </p>
+                        <input type="hidden" id="modVideoDBId_${idx}" value="${mod.videoDBId || ''}">
+                        <input type="hidden" id="modVideoUrl_${idx}" value="${mod.videoUrl || ''}">
+                    </div>
+                `;
+            });
+        }
+
+        async function uploadModuleVideo(input, idx) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const statusEl = document.getElementById(`modStatus_${idx}`);
+                statusEl.innerText = "Saving to database, please wait...";
+                statusEl.style.color = "#f57f17";
+
+                try {
+                    const index = document.getElementById('editCropSelect').value;
+                    const dbId = `crop_${crops[index].id}_mod_${idx}_${Date.now()}`;
+                    if (window.saveVideoToDB) {
+                        await window.saveVideoToDB(dbId, file);
+                        document.getElementById(`modVideoDBId_${idx}`).value = dbId;
+                        statusEl.innerText = "✅ Video File Saved successfully!";
+                        statusEl.style.color = "#2e7d32";
+                    } else {
+                        statusEl.innerText = "❌ DB not initialized.";
+                    }
+                } catch (e) {
+                    console.error(e);
+                    statusEl.innerText = "❌ Failed to save video.";
+                    statusEl.style.color = "#d32f2f";
+                }
+            }
+        }
+
+        function addCropModule() {
+            const index = document.getElementById('editCropSelect').value;
+            if (index === "") return;
+            if (!crops[index].moduleList) crops[index].moduleList = [];
+            crops[index].moduleList.push({ title: 'New Module', desc: '', videoDBId: '', videoUrl: '' });
+            renderCropModules(crops[index]);
+            document.getElementById('editCropModules').value = crops[index].moduleList.length;
+        }
+
+        function removeCropModule(idx) {
+            if (!confirm('Remove module?')) return;
+            const index = document.getElementById('editCropSelect').value;
+            crops[index].moduleList.splice(idx, 1);
+            renderCropModules(crops[index]);
+            document.getElementById('editCropModules').value = crops[index].moduleList.length;
+        }
+
+        function loadCourseForEdit() {
+            const key = document.getElementById('editCourseSelect').value;
+            const container = document.getElementById('editCourseFormContainer');
+            if (!key) { container.style.display = 'none'; return; }
+
+            const p = practiceData[key];
+            document.getElementById('editCourseTitle').value = p.title;
+            document.getElementById('editCourseIntro').value = p.intro || '';
+            document.getElementById('editCourseContent').value = p.content || '';
+            container.style.display = 'block';
+        }
+
+        function saveEditedCourse() {
+            const key = document.getElementById('editCourseSelect').value;
+            if (!key) return;
+
+            practiceData[key].title = document.getElementById('editCourseTitle').value;
+            practiceData[key].intro = document.getElementById('editCourseIntro').value;
+            practiceData[key].content = document.getElementById('editCourseContent').value;
+
+            localStorage.setItem('editedPractices', JSON.stringify(practiceData));
+            alert('Course updated successfully!');
+            populateCatalogEdits();
+            document.getElementById('editCourseSelect').value = key;
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(populateCatalogEdits, 500);
+        });
+
+        // Image Compression and Encoding Utilities
+        function compressImage(src, callback) {
+            const img = new Image();
+            img.onload = function () {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                const MAX_WIDTH = 500;
+
+                if (width > MAX_WIDTH) {
+                    height = Math.round((height * MAX_WIDTH) / width);
+                    width = MAX_WIDTH;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                // 0.7 for 70% quality, helps prevent localStorage overflow
+                callback(canvas.toDataURL('image/jpeg', 0.7));
+            }
+            img.src = src;
+        }
+
+        function encodeAddNewCropImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    compressImage(e.target.result, function (dataUrl) {
+                        document.getElementById('cropImageBase64').value = dataUrl;
+                        document.getElementById('cropImagePreview').src = dataUrl;
+                        document.getElementById('cropImagePreview').style.display = 'block';
+                    });
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function encodeEditCropImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    compressImage(e.target.result, function (dataUrl) {
+                        document.getElementById('editCropImageBase64').value = dataUrl;
+                        document.getElementById('editCropImagePreview').src = dataUrl;
+                        document.getElementById('editCropImagePreview').style.display = 'block';
+                    });
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+    </script>
+</body>
+
+</html>

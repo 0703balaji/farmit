@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AgroLearn - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: #e8f5e9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(46, 125, 50, 0.1);
+            text-align: center;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: #2e7d32;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 4px 10px rgba(46, 125, 50, 0.3);
+        }
+
+        h1 {
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #6b7280;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 12px 12px 45px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+
+        .btn-login {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .divider {
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 10px;
+            position: relative;
+            color: #9ca3af;
+            font-size: 0.85rem;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            color: #374151;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 0.8rem;
+            transition: background 0.2s;
+        }
+
+        .social-btn:hover {
+            background: #f9fafb;
+        }
+
+        .google-icon {
+            color: #ea4335;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            font-weight: 600;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .auth-tab.active {
+            color: #2e7d32;
+            border-bottom: 2px solid #2e7d32;
+            margin-bottom: -2px;
+        }
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active {
+            display: block;
+        }
+        .error-msg {
+            color: #ef5350;
+            font-size: 0.85rem;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            display: none;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <div class="logo"><i class="fas fa-seedling"></i></div>
+        <h1>Welcome Back</h1>
+        <p>Login to continue your farming journey</p>
+
+        <div class="auth-tabs">
+            <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</div>
+            <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</div>
+        </div>
+
+        <form id="loginForm" class="auth-form active" onsubmit="handleLogin(event)">
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="loginEmail" placeholder="Email Address" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="loginPass" placeholder="Password" required>
+            </div>
+            <div id="loginError" class="error-msg">Cloud Login Failed. Check your connection or credentials.</div>
+            <button type="submit" class="btn-login" id="loginBtn">Login</button>
+        </form>
+
+        <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)">
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="regName" placeholder="Full Name" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="regEmail" placeholder="Email Address" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="regPass" placeholder="Create Password" required minlength="6">
+            </div>
+            <div id="regError" class="error-msg">Registration Failed. Email might be in use or connection issue.</div>
+            <button type="submit" class="btn-login" style="background:#1565c0;" id="regBtn">Create Cloud Account</button>
+        </form>
+
+        <div class="divider"><span>SAFE & SYNCED</span></div>
+
+        <p style="margin-top: 1.5rem; font-size: 0.8rem;">Real-time sync enabled. By continuing, you agree to our <a href="#"
+                style="color:#2e7d32;">Terms</a> & <a href="#" style="color:#2e7d32;">Policies</a>.</p>
+    </div>
+
+    <!-- Firebase Integration -->
+    <script type="module" src="firebase-config.js"></script>
+
+    <script>
+        // Check if already logged in
+        if (localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'index.html';
+        }
+
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById(tab + 'Form').classList.add('active');
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('regError').style.display = 'none';
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPass').value;
+            const btn = document.getElementById('loginBtn');
+            
+            btn.innerText = "Connecting...";
+            btn.disabled = true;
+
+            try {
+                if (window.krishiCloud) {
+                    const res = await window.krishiCloud.login(email, pass);
+                    const user = res.user;
+                    
+                    // Fetch existing data from cloud
+                    const cloudData = await window.krishiCloud.getUserData(user.uid);
+                    
+                    const localUser = {
+                        id: user.uid,
+                        name: cloudData?.name || "Cloud User",
+                        email: user.email,
+                        image: cloudData?.image || `https://ui-avatars.com/api/?name=Cloud&background=2e7d32&color=fff&size=128`,
+                        role: cloudData?.role || "Farmer",
+                        joined: new Date().toLocaleDateString()
+                    };
+
+                    localStorage.setItem('currentUser', JSON.stringify(localUser));
+                    localStorage.setItem('isLoggedIn', 'true');
+                    window.location.href = 'index.html';
+                } else {
+                    // Fallback for no config (just for demo if keys not yet added)
+                    throw new Error("Cloud not initialized");
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loginError').style.display = 'block';
+                btn.innerText = "Login";
+                btn.disabled = false;
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const pass = document.getElementById('regPass').value;
+            const btn = document.getElementById('regBtn');
+
+            btn.innerText = "Creating Account...";
+            btn.disabled = true;
+
+            try {
+                if (window.krishiCloud) {
+                    const res = await window.krishiCloud.signup(email, pass);
+                    const user = res.user;
+                    
+                    const localUser = {
+                        id: user.uid,
+                        name: name,
+                        email: email,
+                        image: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=2e7d32&color=fff&size=128`,
+                        role: "New Farmer",
+                        joined: new Date().toLocaleDateString()
+                    };
+
+                    // Save initial profile to cloud
+                    await window.krishiCloud.saveUserData(user.uid, localUser);
+
+                    localStorage.setItem('currentUser', JSON.stringify(localUser));
+                    localStorage.setItem('isLoggedIn', 'true');
+                    window.location.href = 'index.html';
+                } else {
+                    throw new Error("Cloud not initialized");
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('regError').style.display = 'block';
+                btn.innerText = "Create Cloud Account";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>
